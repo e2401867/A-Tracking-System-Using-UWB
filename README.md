@@ -5,9 +5,9 @@
 1. **Why Ultro Band Width is better than Bluetooth or Wifi in real time communicaiton**
 
 Basing on Shannon–Hartley theorem, any 
-$$
+```math
 C = B \log_2(1 + S/N)
-$$
+```
 
 
 
