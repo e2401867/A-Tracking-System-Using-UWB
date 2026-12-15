@@ -1,9 +1,17 @@
-# decadriver接入 —— 做了什么、验证到什么程度、你还要做什么
+# A tracking System by using UWB
 
-## 做了什么
+## The thery 
 
-1. **真的从`Decawave/dwm1001-examples`把官方仓库clone下来了**,不是凭空写的。
-2. 排查清楚了驱动分两部分:
+1. **Why Ultro Band Width is better than Bluetooth or Wifi in real time communicaiton**
+
+Basing on Shannon–Hartley theorem, any 
+$$
+C = B \log_2(1 + S/N)
+$$
+
+
+
+3. 排查清楚了驱动分两部分:
    - `deca_device.c`等驱动本体——**不依赖任何nRF5 SDK头文件**,只通过几个
      抽象函数(`writetospi`/`readfromspi`/`deca_sleep`/`decamutexon`/
      `decamutexoff`)访问硬件,是真正可移植的部分
@@ -19,7 +27,10 @@
 
 ![sea](assets/sea.jpg)
 
+
+
 ## 验证到什么程度,诚实说清楚
+
 
 
 
