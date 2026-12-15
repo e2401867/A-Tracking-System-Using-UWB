@@ -1,0 +1,21 @@
+{
+  "toolchainPath": "/opt/nordic/ncs/toolchains/f8037e9b83",
+  "sdkPath": "/opt/nordic/ncs/v2.7.0",
+  "board": "decawave_dwm1001_dev/nrf52832",
+  "boardDir": "/opt/nordic/ncs/v2.7.0/zephyr/boards/qorvo/decawave_dwm1001_dev",
+  "boardDirs": [
+    "/opt/nordic/ncs/v2.7.0/zephyr/boards/qorvo/decawave_dwm1001_dev"
+  ],
+  "optimizations": "default",
+  "cmakeArgs": [],
+  "confFiles": [
+    "prj.conf"
+  ],
+  "buildDirectory": "build_1",
+  "kconfigFragments": [],
+  "snippets": [],
+  "dtcOverlays": [],
+  "extraDtcOverlays": [
+    "app.overlay"
+  ]
+}

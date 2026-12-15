@@ -1,0 +1,7 @@
+{
+    "nrf-connect.applications": [
+        "${workspaceFolder}/anchor_firmware",
+        "${workspaceFolder}/tag_firmware",
+        "${workspaceFolder}"
+    ]
+}
