@@ -31,6 +31,11 @@ Figure 1 shows how UWB can carry information without disturbing Wi-Fi or Bluetoo
 
 
 
+> [!NOTE]
+> FOR TESTRING NOTE 
+> UWB trades power density for bandwidth: it is quiet enough to share the spectrum, yet the receiver recovers the signal through processing gain.
+
+
 
 
 
