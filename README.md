@@ -11,6 +11,23 @@ C = B \log_2(1 + S/N)
 - Usually, in our daily life, we use wifi and bluetooth a lot, which operate over relatively narrow bandwidth. In this case, the `signal to noise ratio(S/N)` must high enough for the message to be received reliably
 - Compared with Wi-Fi and bluetooth, UWB use a wider bandwidth`(B)`, allowing reliable communication even under a lower `S/N`.
 
+![UWB vs. narrowband services](assets/uwb_psd_comparison.jpg)
+
+*Figure 1. Power spectral density of UWB and common narrowband services on one scale.*
+
+
+Figure 1 shows how UWB can carry information without disturbing Wi-Fi or Bluetooth.
+
+**UWB does not disturb Wi-Fi or Bluetooth:**
+
+- **Very low power density.** The FCC limits UWB to −41.3 dBm/MHz. This is about 48 dB, or roughly 68,000 times, below the power per MHz of a typical Wi-Fi signal, and is similar to the stray emissions allowed for everyday electronics. To a narrowband receiver, UWB looks like a small rise in background noise.
+- **Different frequencies.** DW1000 Channel 5 (6.24–6.74 GHz) does not overlap Bluetooth (2.4 GHz) or 5 GHz Wi-Fi. Only Wi-Fi 6E shares this band.
+- **Short transmissions.** In a ranging system, UWB transmits only during short ranging exchanges, typically less than 1% of the time.
+
+**UWB still gets its own signal through:**
+
+- **Wide bandwidth.** Total power is P = PSD × B, so spreading the signal over 499.2 MHz gives enough total power even at a very low PSD.
+- **Processing gain.** The receiver correlates the known preamble and data pulses, which adds a processing gain of 10·log₁₀(B/R). As a result, the energy per bit (E_b/N₀) stays well above the level needed for reliable detection, even when the S/N per MHz is low.
 
 
 
