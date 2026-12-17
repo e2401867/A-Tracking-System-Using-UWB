@@ -13,7 +13,7 @@ C = B \log_2(1 + S/N)
 
 ![UWB vs. narrowband services](assets/uwb_psd_comparison.jpg)
 
-*Figure 1. Power spectral density of UWB and common narrowband services on one scale.*
+<p align="center">*Figure 1. Power spectral density of UWB and common narrowband services on one scale.*</p>
 
 
 Figure 1 shows how UWB can carry information without disturbing Wi-Fi or Bluetooth.
