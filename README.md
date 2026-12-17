@@ -30,6 +30,20 @@ Figure 1 shows how UWB can carry information without disturbing Wi-Fi or Bluetoo
 - **Processing gain.** The receiver correlates the known preamble and data pulses, which adds a processing gain of 10·log₁₀(B/R). As a result, the energy per bit (E_b/N₀) stays well above the level needed for reliable detection, even when the S/N per MHz is low.
 
 
+```C
+static bool wait_tx_done(void) {
+
+int64_t t0 = k_uptime_get();
+
+while (k_uptime_get() - t0 <= 10) {
+
+bool done = false;
+
+}
+```
+
+
+
 
 > [!NOTE]
 > FOR TESTRING NOTE 
