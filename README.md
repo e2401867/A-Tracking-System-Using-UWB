@@ -81,7 +81,20 @@ Narrowband systems such as Bluetooth or Wi-Fi usually estimate distance from sig
 | UWB driver | Decawave DW1000 driver (`deca_device_api.h`) with a Zephyr port layer (`port_platform_zephyr`) |
 
 Both Tag and Anchor use the same `dwt_config_t`:
-
+```c
+static const dwt_config_t uwb_config = {
+    .chan = 5,
+    .prf = DWT_PRF_64M,
+    .txPreambLength = DWT_PLEN_128,
+    .rxPAC = DWT_PAC8,
+    .txCode = 9,
+    .rxCode = 9,
+    .nsSFD = 0,
+    .dataRate = DWT_BR_6M8,
+    .phrMode = DWT_PHRMODE_STD,
+    .sfdTO = (128 + 1 + 8 - 8),
+};
+```
 | Parameter | Value | Manual |
 |---|---|---|
 | Channel | 5 (6489.6 MHz, 499.2 MHz bandwidth) | Table 61, p.218 |
