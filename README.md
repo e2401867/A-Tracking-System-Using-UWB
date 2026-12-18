@@ -13,7 +13,7 @@ C = B \log_2(1 + S/N)
 
 ![UWB vs. narrowband services](assets/uwb_psd_comparison.jpg)
 
-<p align="center">*Figure 1. Power spectral density of UWB and common narrowband services on one scale.*</p>
+<p align="center">Figure 1. Power spectral density of UWB and common narrowband services on one scale.</p>
 
 
 Figure 1 shows how UWB can carry information without disturbing Wi-Fi or Bluetooth.
@@ -49,6 +49,11 @@ bool done = false;
 > FOR TESTRING NOTE 
 > UWB trades power density for bandwidth: it is quiet enough to share the spectrum, yet the receiver recovers the signal through processing gain.
 
+
+1. **The main initialization**
+
+
+![UWB vs. narrowband services](assets/The_main_initialization.jpg)
 
 
 
