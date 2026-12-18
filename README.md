@@ -60,6 +60,7 @@ Figure 1 shows how UWB can carry information without disturbing Wi-Fi or Bluetoo
 Bandwidth matters for ranging even more than for data. A 499.2 MHz bandwidth corresponds to pulses about **2 ns** wide. Short pulses give:
 
 - **Fine time resolution.** The DW1000 timestamps the arrival of a frame in units of 15.65 ps (p.101). Radio waves travel about 30 cm per nanosecond, so ranging accuracy reaches the 10 cm level (p.6, p.213).
+![](assets/accuracy_of_DW1000.jpg)
 - **Multipath resolution.** Reflections arrive a few nanoseconds after the direct path and appear as separate peaks in the channel impulse response (CIR). The receiver can pick out the **first path** even when a reflection is stronger (p.32, p.43).
 
 Narrowband systems such as Bluetooth or Wi-Fi usually estimate distance from signal strength (RSSI), which is affected by obstacles and orientation and is typically accurate only to metres.

@@ -7,13 +7,7 @@
 #include "port_platform_zephyr.h"
 #include "uwb_protocol.h"
 
-/*
- * 锁规则:
- *  - 工作队列线程里的 dwt_isr()(以及里面调用的 rx_ok_callback)已经持有 DW1000 互斥锁。
- *  - 主线程里每一次访问 DW1000 的 dwt_* 调用都必须自己加锁。
- *  - k_mutex 允许同一线程重复获取,所以嵌套加锁不会死锁。
- *  - 持锁期间不要 printk、不要 sleep。
- */
+
 #define DW_LOCK()    port_platform_zephyr_lock()
 #define DW_UNLOCK()  port_platform_zephyr_unlock()
 
@@ -26,7 +20,7 @@ static const uint8_t anchor_ids[ANCHOR_COUNT] = {
 };
 
 #define WAIT_RESPONSE_TIMEOUT_MS  30
-#define POLL_INTERVAL_MS          10   /* 两次测距之间的间隔 */
+#define POLL_INTERVAL_MS          10   
 
 typedef enum { STATE_IDLE, STATE_WAIT_RESPONSE } tag_state_t;
 
@@ -36,16 +30,16 @@ static uint8_t  current_exchange_id = 0;
 static int64_t  state_enter_ms = 0;
 static uint64_t ta1 = 0;
 
-/* ---- 回调(工作队列线程) -> 主线程 ---- */
+
 K_SEM_DEFINE(rx_sem, 0, 1);
 static uint8_t           rx_buf[TWR_FRAME_LEN];
 static volatile uint64_t rx_ts;
-static dwt_rxdiag_t      rx_diag;       /* 回调里读出,主线程取走(同 rx_buf 的规则) */
+static dwt_rxdiag_t      rx_diag;     
 static volatile bool     rx_valid;
 static volatile uint16_t dbg_last_len;
 static volatile uint32_t dbg_err_cnt;
 
-/* 只在回调里调用(此时已持锁) */
+
 static uint64_t read_rx_timestamp_raw(void) {
     uint8_t ts[5];
     uint64_t raw = 0;
@@ -54,7 +48,7 @@ static uint64_t read_rx_timestamp_raw(void) {
     return raw;
 }
 
-/* 调用者必须已持锁 */
+
 static uint64_t read_tx_timestamp_raw_locked(void) {
     uint8_t ts[5];
     uint64_t raw = 0;
@@ -63,9 +57,6 @@ static uint64_t read_tx_timestamp_raw_locked(void) {
     return raw;
 }
 
-/* 轮询 TXFRS。每次轮询单独加锁,中间释放,让工作队列线程有机会运行。
- * 延迟发送最长要等回复延迟(约 3 ms)+ 帧时间,所以超时给 10 ms。
- * out_tx_ts 非 NULL 时,在同一次持锁里顺便读出发送时间戳(用于即时发送的 POLL)。 */
 static bool wait_tx_done(uint64_t *out_tx_ts) {
     int64_t t0 = k_uptime_get();
     while (k_uptime_get() - t0 <= 10) {
@@ -126,7 +117,7 @@ static inline void next_anchor(void) {
     current_anchor_idx = (current_anchor_idx + 1) % ANCHOR_COUNT;
 }
 
-/* 发送 POLL。失败时换下一个 anchor,保持 IDLE,由主循环重试 */
+
 static void start_poll(void) {
     uint8_t anchor_id = anchor_ids[current_anchor_idx];
 
@@ -136,7 +127,7 @@ static void start_poll(void) {
     poll.target_id   = anchor_id;
     poll.exchange_id = current_exchange_id;
 
-    k_sem_reset(&rx_sem);               /* 丢掉旧事件 */
+    k_sem_reset(&rx_sem);             
 
     uint64_t tx_ts;
     if (send_frame_immediate(&poll, &tx_ts)) {
@@ -155,14 +146,14 @@ static void handle_response(const twr_frame_t *resp, uint64_t resp_rx_ts,
     if (resp->target_id != THIS_TAG_ID ||
         resp->exchange_id != current_exchange_id ||
         resp->sender_id != anchor_ids[current_anchor_idx]) {
-        rx_rearm();                              /* 不是我要的,继续等 */
+        rx_rearm();                            
         return;
     }
 
-    /* ta2 = Tag 自己收到 RESPONSE 的时间戳(Tag 时钟) */
+    
     uint64_t ta2 = resp_rx_ts;
 
-    /* FINAL 的发送时刻 = ta2 + 固定延迟,ta3 提前算好放进帧里 */
+    
     uint32_t tx32 = (uint32_t)((ta2 + RANGING_REPLY_DELAY_UUS * UUS_TO_DWT_TIME) >> 8)
                     & 0xFFFFFFFEUL;
     uint64_t ta3 = ((((uint64_t)tx32) << 8) + ANTENNA_DELAY_VALUE) & TS_MASK;
@@ -185,14 +176,13 @@ static void handle_response(const twr_frame_t *resp, uint64_t resp_rx_ts,
     current_exchange_id++;
     state = STATE_IDLE;
 
-    /* 打印放在发送完成之后 */
+   
     printk("TAG: ex=%u anchor=0x%02x FINAL %s ta1=%llu ta2=%llu ta3=%llu\n",
            ex, anchor_id, ok ? "sent" : "FAILED",
            (unsigned long long)ta1, (unsigned long long)ta2,
            (unsigned long long)ta3);
 
-    /* Tag 收 RESPONSE 时的接收诊断原始值。ta1 是 Tag 发 POLL 的时间戳,
-     * 用来和 Anchor 日志里同一次测距对齐(join.py)。r_ 前缀 = Tag 接收。 */
+   
     printk("TDIAG,ex=%u,ta1=%llu,r_f1=%u,r_f2=%u,r_f3=%u,r_c=%u,r_sn=%u,r_fp=%u,r_pac=%u\n",
            ex, (unsigned long long)ta1,
            diag->firstPathAmp1, diag->firstPathAmp2, diag->firstPathAmp3,
@@ -201,18 +191,16 @@ static void handle_response(const twr_frame_t *resp, uint64_t resp_rx_ts,
     k_msleep(POLL_INTERVAL_MS);
 }
 
-/* ---------------- 回调 ----------------
- * 在工作队列线程里被 dwt_isr() 调用,调用时已持有 DW1000 互斥锁。
- * 这里只读数据、读时间戳、给信号量,不 printk。 */
+
 static void rx_ok_callback(const dwt_cb_data_t *cb) {
-    uint16_t len = cb->datalength;      /* 22(含 CRC),兼容 20 */
+    uint16_t len = cb->datalength;     
     dbg_last_len = len;
     rx_valid = false;
 
     if (len >= TWR_FRAME_LEN && len <= TWR_ON_AIR_FRAME_LEN) {
         dwt_readrxdata(rx_buf, TWR_FRAME_LEN, 0);
         rx_ts = read_rx_timestamp_raw();
-        dwt_readdiagnostics(&rx_diag);   /* 必须在下一次 dwt_rxenable 之前读;此时已持锁 */
+        dwt_readdiagnostics(&rx_diag); 
         rx_valid = true;
     }
     k_sem_give(&rx_sem);
@@ -242,7 +230,7 @@ int main(void) {
     printk("=== TAG MAIN STARTED ===\n");
     if (port_platform_zephyr_init() != 0) return -1;
 
-    /* 初始化阶段 IRQ 还没打开,工作队列线程不会访问 DW1000,可以不加锁 */
+  
     dwt_initialise(DWT_LOADUCODE);
     printk("DW1000 ID: 0x%08X, ant_dly=%d\n", dwt_readdevid(), ANTENNA_DELAY_VALUE);
 
@@ -265,7 +253,7 @@ int main(void) {
         if (k_sem_take(&rx_sem, K_MSEC(5)) == 0) {
             if (state != STATE_WAIT_RESPONSE) continue;
 
-            if (!rx_valid) {                       /* 长度错误或接收错误 */
+            if (!rx_valid) {                   
                 rx_rearm();
                 continue;
             }
