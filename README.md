@@ -51,7 +51,7 @@ bool done = false;
 
 
 1. **The main initialization**
-
+Based on Figure 9 (p.17) of the DW1000 User Manual. The coloured regions show which chip state each initialization step in main() runs in: hardware reset during POWERON/WAKEUP, software init in INIT, and configuration in IDLE.
 
 ![UWB vs. narrowband services](assets/The_main_initialization.jpg)
 ```C
