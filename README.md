@@ -54,8 +54,20 @@ bool done = false;
 
 
 ![UWB vs. narrowband services](assets/The_main_initialization.jpg)
-
-
+```C
+int main(void) {
+    if (port_platform_zephyr_init() != 0) return -1;
+    dwt_initialise(DWT_LOADUCODE);
+    dwt_configure((dwt_config_t *)&uwb_config);
+    dwt_settxantennadelay(ANTENNA_DELAY_VALUE);
+    dwt_setrxantennadelay(ANTENNA_DELAY_VALUE);
+    dwt_setcallbacks(NULL, rx_ok_callback, rx_err_callback, rx_err_callback);
+    dwt_setinterrupt(DWT_INT_RFCG | DWT_INT_RPHE | DWT_INT_RFCE |
+                     DWT_INT_RFSL | DWT_INT_RFTO | DWT_INT_SFDT, 1);
+    port_platform_zephyr_enable_irq();
+    //... 
+}
+```
 
 
 
